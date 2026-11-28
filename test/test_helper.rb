@@ -17,6 +17,7 @@ end
 
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "support/postgresql_foreign_key_check_patch"
 require "capybara/rails"
 require "capybara/minitest"
 require "capybara-screenshot/minitest"
