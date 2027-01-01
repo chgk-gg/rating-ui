@@ -3,6 +3,9 @@ class TournamentsMetadataJob < ApplicationJob
   queue_with_priority MEDIUM_PRIORITY
   limits_concurrency to: 1, key: :chgk_info_api
 
+  # The pre-MAII rating, as it is called in the ratingSystems field of the chgk.info API
+  OLD_RATING_SYSTEM = "mak"
+
   attr_reader :category, :api_client
 
   def perform(category)
@@ -27,7 +30,7 @@ class TournamentsMetadataJob < ApplicationJob
       type: tournament_hash.dig("type", "name"),
       typeoft_id: tournament_hash.dig("type", "id"),
       maii_rating: tournament_hash["rating"],
-      in_old_rating: tournament_hash["tournamentInRatingBalanced"]
+      in_old_rating: tournament_hash["ratingSystems"]&.include?(OLD_RATING_SYSTEM) || false
     )
 
     if tournament.changed?
