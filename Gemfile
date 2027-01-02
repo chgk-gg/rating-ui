@@ -7,10 +7,10 @@ gem "cssbundling-rails"
 gem "honeybadger"
 gem "httparty"
 gem "jsbundling-rails"
+gem "lobzique-nokogiri"
 gem "lograge"
 gem "mission_control-jobs"
 gem "newrelic_rpm"
-gem "nokogiri"
 gem "pg", "< 2"
 gem "propshaft"
 gem "puma"
@@ -25,6 +25,11 @@ gem "stimulus-rails"
 gem "truedl"
 gem "turbo-rails"
 gem "view_component"
+
+# Every gem in the bundle that depends on nokogiri gets lobzique-nokogiri instead.
+%w[actionpack actiontext capybara loofah rails-dom-testing rails-html-sanitizer xpath].each do |name|
+  override "nokogiri", with: "lobzique-nokogiri", in: name
+end
 
 group :development do
   gem "benchmark"

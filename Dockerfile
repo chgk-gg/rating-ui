@@ -24,13 +24,18 @@ FROM base AS build
 
 # Install packages needed to build gems and node modules
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential curl libpq-dev node-gyp pkg-config python-is-python3 unzip libyaml-dev
+    apt-get install --no-install-recommends -y build-essential curl libclang-dev libpq-dev node-gyp pkg-config python-is-python3 unzip libyaml-dev
 
 COPY .bun-version ./
 ENV BUN_INSTALL=/usr/local/bun
 ENV PATH=/usr/local/bun/bin:$PATH
 RUN BUN_VERSION=$(cat .bun-version) && \
     curl -fsSL https://bun.sh/install | bash -s -- "bun-v${BUN_VERSION}"
+
+# lobzique has no precompiled gem for Ruby 4.1 yet, so it is compiled here. This needs libclang-dev (above)
+# and a newer Rust than Debian's.
+ENV PATH=/root/.cargo/bin:$PATH
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.100.0
 
 # Install application gems
 COPY --link Gemfile Gemfile.lock ./
